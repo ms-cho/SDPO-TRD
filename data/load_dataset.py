@@ -9,6 +9,7 @@ from data.format.mmlu_pro import load_mmlu_pro
 from data.format.math import load_math
 from data.format.code import load_code
 from data.format.sciknoweval import load_sciknoweval
+from data.format.deepscaler import load_deepscaler
 from data.utils.data_handling import write_hf_to_json
 
 
@@ -41,6 +42,8 @@ def load_dataset_hf(
         ds = load_gpqa(category)
     elif dataset_name == "TIGER-Lab/MMLU-Pro":
         ds = load_mmlu_pro(category, implementation="evalchemy")
+    elif dataset_name == "agentica-org/DeepScaleR-Preview-Dataset":
+        ds = load_deepscaler()
     elif dataset_name in ["math-ai/aime24", "math-ai/aime25", "math-ai/math500", "math-ai/amc23", "openai/gsm8k"]:
         ds = load_math(dataset_name)
     elif dataset_name in ["open-r1/codeforces", "Qwen/CodeElo", "livecodebench/code_generation_lite-v6", "evalplus/humanevalplus", "evalplus/mbppplus"]:

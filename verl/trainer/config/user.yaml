@@ -2,7 +2,7 @@ defaults:
   - _self_
 
 vars:
-  dir: /users/${oc.env:USER}/SDPO
+  dir: ${oc.env:PROJECT_ROOT}
   task: ${oc.env:TASK}
   log_dir: /users/${oc.env:USER}/output
   ckpt_dir: /capstor/scratch/cscs/${oc.env:USER}/ttrl_runs/${vars.task}
@@ -12,14 +12,14 @@ data:
   val_files: ["${vars.dir}/${vars.task}/test.parquet"]
   filter_overlong_prompts: True
   max_prompt_length: 2048
-  max_response_length: 8192
+  max_response_length: 8192   # 8192
   shuffle: True
   trust_remote_code: True
-  apply_chat_template_kwargs: {"enable_thinking": false}
+  apply_chat_template_kwargs: {"enable_thinking": false}  # false
 
 actor_rollout_ref:
   actor:
-    ppo_micro_batch_size_per_gpu: 1
+    ppo_micro_batch_size_per_gpu: 8
     ppo_max_token_len_per_gpu: ${max_model_len}
     clip_ratio_high: 0.28
     use_kl_loss: False
@@ -31,7 +31,7 @@ actor_rollout_ref:
   rollout:
     name: vllm
     gpu_memory_utilization: 0.55
-    log_prob_micro_batch_size_per_gpu: 1
+    log_prob_micro_batch_size_per_gpu: 8
     max_num_batched_tokens: ${max_model_len}
     max_model_len: ${max_model_len}
     val_kwargs:
@@ -44,7 +44,7 @@ algorithm:
   use_kl_in_reward: False
 
 custom_reward_function:
-  path: /users/${oc.env:USER}/SDPO/verl/utils/reward_score/feedback/__init__.py
+  path: ${vars.dir}/verl/utils/reward_score/feedback/__init__.py
 
 critic:
   model:
