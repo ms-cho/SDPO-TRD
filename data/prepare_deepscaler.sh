@@ -5,22 +5,23 @@
 set -e
 
 # Activate conda environment
-source $(conda info --base)/etc/profile.d/conda.sh
-conda activate SDPO
+# source .venv/bin/activate
+# conda activate SDPO
 
-export PROJECT_ROOT="$( cd "$( dirname "${BASH_SOURCE[0]}" )" && pwd )"
+SCRIPT_DIR="$( cd "$( dirname "${BASH_SOURCE[0]}" )" && pwd )"
+export PROJECT_ROOT="$( cd "$SCRIPT_DIR/.." && pwd )"
 export PYTHONPATH=$PROJECT_ROOT:$PYTHONPATH
 
-OUTPUT_DIR="datasets/deepscaler"
+OUTPUT_DIR="$PROJECT_ROOT/datasets/deepscaler"
 mkdir -p "$OUTPUT_DIR"
 
 echo "Step 1: Downloading and formatting DeepScaleR dataset..."
-python data/load_dataset.py \
+python "$SCRIPT_DIR/load_dataset.py" \
     --dataset_name "agentica-org/DeepScaleR-Preview-Dataset" \
     --output_path "$OUTPUT_DIR/all.json"
 
 echo "Step 2: Uniformly sampling 10K and splitting into train(9K)/test(1K)..."
-python data/sample_uniform.py \
+python "$SCRIPT_DIR/sample_uniform.py" \
     --json_path "$OUTPUT_DIR/all.json" \
     --output_dir "$OUTPUT_DIR" \
     --num_samples 10000 \
@@ -28,7 +29,7 @@ python data/sample_uniform.py \
     --seed 42
 
 echo "Step 3: Preprocessing to parquet..."
-python data/preprocess.py --data_source "$OUTPUT_DIR"
+python "$SCRIPT_DIR/preprocess.py" --data_source "$OUTPUT_DIR"
 
 echo "Done! Dataset prepared at $OUTPUT_DIR/"
 echo "Files:"

@@ -31,7 +31,7 @@ def load_dataset_hf(
     embeddings_file: str | None = None,
 ) -> Dataset:
 
-    final_columns = ["idx", "kind", "dataset", "answer", "elo", "prompt", "description", "tests", "embedding", "system"]
+    final_columns = ["idx", "kind", "dataset", "answer", "elo", "prompt", "description", "tests", "embedding", "system", "solution"]
 
     if category == "false":
         category = None
@@ -83,6 +83,11 @@ def load_dataset_hf(
         ds = ds.add_column("elo", ["-"] * len(ds))
     else:
         ds = ds.map(lambda ex: {"elo": "-" if ex["elo"] is None else ex["elo"]})
+
+    if not "solution" in ds.column_names:
+        ds = ds.add_column("solution", [""] * len(ds))
+    else:
+        ds = ds.map(lambda ex: {"solution": "" if ex["solution"] is None else ex["solution"]}, load_from_cache_file=False)
 
     # Add correct suffix to each description
     ds = ds.map(lambda ex: {"description": ex["description"] + f" The solution will be evaluated in a {ex['kind']} environment."})

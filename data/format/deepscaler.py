@@ -11,9 +11,10 @@ def _format_deepscaler(ex) -> dict:
         "problem": ex["problem"],
         "prompt": PROMPT.format(problem=ex["problem"]),
         "answer": str(ex["answer"]),
+        "solution": ex.get("solution", ""),
     }
 
 
 def load_deepscaler() -> Dataset:
     ds = load_dataset("agentica-org/DeepScaleR-Preview-Dataset", split="train")
-    return ds.map(_format_deepscaler, remove_columns=ds.column_names)
+    return ds.map(_format_deepscaler, remove_columns=ds.column_names, load_from_cache_file=False)
