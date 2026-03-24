@@ -13,7 +13,7 @@ conda activate SDPO
 
 CONFIG_NAME="sdpo"
 
-DATA_PATH="datasets/deepscaler"
+DATA_PATH="datasets/deepscaler_with_solution"
 
 # Hyperparameters
 TRAIN_BATCH_SIZE=32
@@ -23,7 +23,8 @@ LAMBDA=0.0
 CLIP_ADV_HIGH=null
 DONTS_REPROMPT_ON_SELF_SUCCESS=True
 ALPHA=0.5
-MODEL_PATH="Qwen/Qwen3-8B"
+USE_GT_SOLUTION=${USE_GT_SOLUTION:-True}
+MODEL_PATH="Qwen/Qwen3-4B-Base"
 export N_GPUS_PER_NODE=4
 
 # Allow overriding experiment name suffix
@@ -42,9 +43,17 @@ export USER=${USER:-$(whoami)}
 # =============================================================================
 
 MODEL_NAME=$(echo "$MODEL_PATH" | tr '/' '-')
-EXP_NAME="LOCAL-SDPO-train${TRAIN_BATCH_SIZE}-alpha${ALPHA}-rollout${ROLLOUT_BATCH_SIZE}-lr${LR}-lambda${LAMBDA}-clip_adv_high${CLIP_ADV_HIGH}-dross${DONTS_REPROMPT_ON_SELF_SUCCESS}-${MODEL_NAME}-${SUFFIX}"
+DATASET_NAME=$(basename "$DATA_PATH")
+if [ "$USE_GT_SOLUTION" = "True" ]; then
+    GT_TAG="-gtSol"
+else
+    GT_TAG=""
+fi
+EXP_NAME="LOCAL-SDPO-train${TRAIN_BATCH_SIZE}-alpha${ALPHA}-rollout${ROLLOUT_BATCH_SIZE}-lr${LR}-lambda${LAMBDA}-clip_adv_high${CLIP_ADV_HIGH}-dross${DONTS_REPROMPT_ON_SELF_SUCCESS}${GT_TAG}-${MODEL_NAME}-${SUFFIX}"
+WANDB_RUN_NAME="SDPO_${MODEL_NAME}_${DATASET_NAME}_gtSol-${USE_GT_SOLUTION}"
 
 ARGS="data.train_batch_size=$TRAIN_BATCH_SIZE \
+trainer.experiment_name=$WANDB_RUN_NAME \
 trainer.group_name=SDPO-local \
 actor_rollout_ref.rollout.n=$ROLLOUT_BATCH_SIZE \
 actor_rollout_ref.model.path=$MODEL_PATH \
@@ -56,7 +65,8 @@ actor_rollout_ref.actor.self_distillation.dont_reprompt_on_self_success=${DONTS_
 actor_rollout_ref.actor.self_distillation.alpha=$ALPHA \
 actor_rollout_ref.actor.self_distillation.include_environment_feedback=False \
 actor_rollout_ref.actor.optim.lr_warmup_steps=10 \
-actor_rollout_ref.rollout.val_kwargs.n=16"
+actor_rollout_ref.rollout.val_kwargs.n=16 \
+actor_rollout_ref.actor.self_distillation.use_ground_truth_solution=${USE_GT_SOLUTION}"
 
 echo "----------------------------------------------------------------"
 echo "Starting Local SDPO Training (DeepScaleR Math)"

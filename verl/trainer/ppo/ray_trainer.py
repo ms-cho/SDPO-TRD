@@ -694,18 +694,30 @@ class RayPPOTrainer:
             batch_size=batch_size,
         )
 
-        success_by_uid = self._collect_solutions_by_uid(batch, reward_tensor, success_reward_threshold=self_distillation_cfg.success_reward_threshold)
-        solution_strs = [
-            self._get_solution(
-                i,
-                success_by_uid,
-                batch.non_tensor_batch["uid"],
-                response_texts,
-                self_distillation_cfg.dont_reprompt_on_self_success,
-                self_distillation_cfg.get("remove_thinking_from_demonstration", False),
-            )
-            for i in range(batch_size)
-        ]
+        use_ground_truth_solution = self_distillation_cfg.get("use_ground_truth_solution", False)
+        if use_ground_truth_solution:
+            # Use dataset's ground truth solution instead of LLM rollout outputs
+            extra_infos = batch.non_tensor_batch.get("extra_info", [{}] * batch_size)
+            solution_strs = []
+            for i in range(batch_size):
+                ei = extra_infos[i] if isinstance(extra_infos[i], dict) else {}
+                gt_sol = ei.get("ground_truth_solution", "")
+                solution_strs.append(gt_sol if gt_sol else None)
+            # Still collect success_by_uid for metrics
+            success_by_uid = self._collect_solutions_by_uid(batch, reward_tensor, success_reward_threshold=self_distillation_cfg.success_reward_threshold)
+        else:
+            success_by_uid = self._collect_solutions_by_uid(batch, reward_tensor, success_reward_threshold=self_distillation_cfg.success_reward_threshold)
+            solution_strs = [
+                self._get_solution(
+                    i,
+                    success_by_uid,
+                    batch.non_tensor_batch["uid"],
+                    response_texts,
+                    self_distillation_cfg.dont_reprompt_on_self_success,
+                    self_distillation_cfg.get("remove_thinking_from_demonstration", False),
+                )
+                for i in range(batch_size)
+            ]
 
         def _build_teacher_message(i: int) -> list[dict]:
             system_messages = batch.non_tensor_batch["raw_prompt"][i][:-1]
@@ -787,6 +799,7 @@ class RayPPOTrainer:
             "self_distillation/feedback_available_fraction": num_with_feedback_available / batch_size,
             "self_distillation/feedback_used_fraction": num_with_feedback_used / batch_size,
             "self_distillation/reprompt_sample_fraction": self_distillation_mask.float().mean().item(),
+            "self_distillation/use_ground_truth_solution": float(use_ground_truth_solution),
         }
         return DataProto.from_dict(tensors={
             "teacher_input_ids": teacher_input_ids,

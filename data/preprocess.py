@@ -70,13 +70,16 @@ def make_map_fn(split: str):
                 question = question.replace('(self, ', '(')
                 description = description.replace('(self, ', '(')
 
+            ground_truth_solution = example.pop("solution", "")
+
             extra_info = {
                 "split": split,
                 "index": f"{global_id}",
                 "description": description,
                 "problem": question,
                 "elo": elo,
-                "achievement_prior": achievement_prior
+                "achievement_prior": achievement_prior,
+                "ground_truth_solution": ground_truth_solution,
             }
 
             if system is not None:

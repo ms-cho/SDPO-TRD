@@ -124,6 +124,9 @@ self_distillation:
   # Requires include_environment_feedback=True to have any effect
   environment_feedback_only_without_solution: True
 
+  # If True, use the dataset's ground truth solution instead of successful LLM rollout outputs
+  use_ground_truth_solution: False
+
   # IS clip for loss; null disables IS weighting
   is_clip: 2
 

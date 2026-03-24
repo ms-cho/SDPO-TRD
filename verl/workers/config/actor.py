@@ -58,6 +58,7 @@ class SelfDistillationConfig(BaseConfig):
         feedback_template (str): Template for formatting feedback section. Uses {feedback_raw} placeholder.
         include_environment_feedback (bool): Whether to include environment feedback in reprompting for wrong attempts.
         environment_feedback_only_without_solution (bool): If True, only use feedback when no solution is available (ignore feedback when solution exists).
+        use_ground_truth_solution (bool): If True, use the dataset's ground truth solution instead of successful LLM rollout outputs as the teacher's solution.
         reprompt_template_feedback (str): Template for reprompting with feedback but no solution.
         reprompt_template_feedback_solution (str): Template for reprompting with both feedback and solution.
     """
@@ -90,6 +91,7 @@ class SelfDistillationConfig(BaseConfig):
     )
     include_environment_feedback: bool = False
     environment_feedback_only_without_solution: bool = False
+    use_ground_truth_solution: bool = False
 
     def __post_init__(self):
         if not 0.0 <= self.alpha <= 1.0:
