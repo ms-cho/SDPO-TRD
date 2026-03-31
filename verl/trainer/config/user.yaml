@@ -9,7 +9,8 @@ vars:
 
 data:
   train_files: ["${vars.dir}/${vars.task}/train.parquet"]
-  val_files: ["${vars.dir}/${vars.task}/sub_test.parquet"] # jwjeon test.parquet
+  val_files: ["${vars.dir}/${vars.task}/sub_test.parquet"]  # jwjeon test.parquet
+  test_files: ["${vars.dir}/${vars.task}/test.parquet"]
   filter_overlong_prompts: True
   max_prompt_length: 2048
   max_response_length: 8192   # 8192
@@ -19,7 +20,7 @@ data:
 
 actor_rollout_ref:
   actor:
-    ppo_micro_batch_size_per_gpu: 1
+    ppo_micro_batch_size_per_gpu: 8
     ppo_max_token_len_per_gpu: ${max_model_len}
     clip_ratio_high: 0.28
     use_kl_loss: False
@@ -57,7 +58,7 @@ trainer:
   project_name: SDPO-${oc.env:USER}
   group_name: ${oc.env:EXPERIMENT}
   experiment_name: ${oc.env:EXPERIMENT}
-  n_gpus_per_node: 4
+  n_gpus_per_node: 2
   nnodes: 1
   save_freq: 20
   test_freq: 20

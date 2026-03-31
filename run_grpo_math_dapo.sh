@@ -13,18 +13,20 @@ conda activate SDPO
 
 CONFIG_NAME="baseline_grpo"
 
-DATA_PATH="datasets/deepscaler"
+DATA_PATH="datasets/dapo"
+TRAIN_FILE="${DATA_PATH}/train.parquet"
+VAL_FILE="${DATA_PATH}/aime25.parquet"
 
 # Hyperparameters
-TRAIN_BATCH_SIZE=128
+TRAIN_BATCH_SIZE=256
 ROLLOUT_BATCH_SIZE=8
 MINI_BATCH_SIZE=32
-LR=1e-5
+LR=1e-6
 MODEL_PATH="Qwen/Qwen3-4B-Base"
-export N_GPUS_PER_NODE=4
+export N_GPUS_PER_NODE=2
 
 # Allow overriding experiment name suffix
-SUFFIX=${1:-"deepscaler_math"}
+SUFFIX=${1:-"dapo_math"}
 
 # =============================================================================
 # SETUP
@@ -43,7 +45,9 @@ DATASET_NAME=$(basename "$DATA_PATH")
 EXP_NAME="LOCAL-GRPO-train${TRAIN_BATCH_SIZE}-mbs${MINI_BATCH_SIZE}-rollout${ROLLOUT_BATCH_SIZE}-lr${LR}-${MODEL_NAME}-${SUFFIX}"
 WANDB_RUN_NAME="GRPO_${MODEL_NAME}_${DATASET_NAME}"
 
-ARGS="data.train_batch_size=$TRAIN_BATCH_SIZE \
+ARGS="data.train_files=[\"$PROJECT_ROOT/$TRAIN_FILE\"] \
+data.val_files=[\"$PROJECT_ROOT/$VAL_FILE\"] \
+data.train_batch_size=$TRAIN_BATCH_SIZE \
 trainer.default_local_dir=$PROJECT_ROOT/output_models \
 trainer.experiment_name=$WANDB_RUN_NAME \
 trainer.group_name=GRPO-local \
@@ -54,7 +58,9 @@ actor_rollout_ref.actor.optim.lr=$LR \
 actor_rollout_ref.actor.ppo_mini_batch_size=$MINI_BATCH_SIZE \
 actor_rollout_ref.actor.optim.lr_warmup_steps=10 \
 algorithm.rollout_correction.rollout_is=token \
-actor_rollout_ref.rollout.val_kwargs.n=1"
+actor_rollout_ref.rollout.val_kwargs.n=1 \
+trainer.n_gpus_per_node=$N_GPUS_PER_NODE"
+# trainer.total_training_steps=100"
 
 echo "----------------------------------------------------------------"
 echo "Starting Local GRPO Training (DeepScaleR Math)"
