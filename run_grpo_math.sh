@@ -13,12 +13,12 @@ conda activate SDPO
 
 CONFIG_NAME="baseline_grpo"
 
-DATA_PATH="datasets/deepscaler_with_solution"
+DATA_PATH="datasets/deepscaler"
 
 # Hyperparameters
-TRAIN_BATCH_SIZE=32
+TRAIN_BATCH_SIZE=128
 ROLLOUT_BATCH_SIZE=8
-MINI_BATCH_SIZE=8
+MINI_BATCH_SIZE=32
 LR=1e-5
 MODEL_PATH="Qwen/Qwen3-4B-Base"
 export N_GPUS_PER_NODE=4
@@ -44,15 +44,17 @@ EXP_NAME="LOCAL-GRPO-train${TRAIN_BATCH_SIZE}-mbs${MINI_BATCH_SIZE}-rollout${ROL
 WANDB_RUN_NAME="GRPO_${MODEL_NAME}_${DATASET_NAME}"
 
 ARGS="data.train_batch_size=$TRAIN_BATCH_SIZE \
+trainer.default_local_dir=$PROJECT_ROOT/output_models \
 trainer.experiment_name=$WANDB_RUN_NAME \
 trainer.group_name=GRPO-local \
+trainer.save_freq=20 \
 actor_rollout_ref.rollout.n=$ROLLOUT_BATCH_SIZE \
 actor_rollout_ref.model.path=$MODEL_PATH \
 actor_rollout_ref.actor.optim.lr=$LR \
 actor_rollout_ref.actor.ppo_mini_batch_size=$MINI_BATCH_SIZE \
 actor_rollout_ref.actor.optim.lr_warmup_steps=10 \
 algorithm.rollout_correction.rollout_is=token \
-actor_rollout_ref.rollout.val_kwargs.n=16"
+actor_rollout_ref.rollout.val_kwargs.n=1"
 
 echo "----------------------------------------------------------------"
 echo "Starting Local GRPO Training (DeepScaleR Math)"

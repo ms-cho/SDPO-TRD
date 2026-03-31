@@ -112,7 +112,7 @@ def _map_in_shards(dataset, split: str, num_shards: int, num_proc: int):
     return datasets.concatenate_datasets(processed_shards)
 
 
-def run_proprocessing(data_source, num_proc=4):
+def run_proprocessing(data_source, num_proc=4, sub_test_size=None):
     print(data_source)
     train_dataset = datasets.load_dataset("json", data_files=os.path.join(data_source, 'train.json'), split='train')
     try:
@@ -135,6 +135,13 @@ def run_proprocessing(data_source, num_proc=4):
     write_rowgrouped_large(train_ds, out_train)
     write_rowgrouped_large(test_ds, out_test)
 
+    # Create sub_test.parquet with a random subset of test samples
+    if sub_test_size is not None and sub_test_size > 0:
+        sub_test_ds = test_ds.shuffle(seed=42).select(range(min(sub_test_size, len(test_ds))))
+        out_sub_test = os.path.join(data_source, "sub_test.parquet")
+        write_rowgrouped_large(sub_test_ds, out_sub_test)
+        print(f"Sub-test: {len(sub_test_ds)} samples -> {out_sub_test}")
+
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(
@@ -144,6 +151,10 @@ if __name__ == "__main__":
         "--data_source", type=str,
         help="HF dataset name."
     )
+    parser.add_argument(
+        "--sub_test_size", type=int, default=None,
+        help="Number of random samples to pick from test for sub_test.parquet."
+    )
     args = parser.parse_args()
     data_source = args.data_source
-    run_proprocessing(data_source=data_source)
+    run_proprocessing(data_source=data_source, sub_test_size=args.sub_test_size)

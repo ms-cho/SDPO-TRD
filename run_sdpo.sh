@@ -24,7 +24,7 @@ CLIP_ADV_HIGH=null
 DONTS_REPROMPT_ON_SELF_SUCCESS=True
 ALPHA=0.5
 # MODEL_PATH="Qwen/Qwen2.5-7B-Instruct"
-MODEL_PATH="Qwen/Qwen3-4B-Base"  # "Qwen/Qwen3-8B" "allenai/Olmo-3-7B-Instruct"
+MODEL_PATH="Qwen/Qwen3-8B"  # "Qwen/Qwen3-8B" "allenai/Olmo-3-7B-Instruct"
 export N_GPUS_PER_NODE=4
 
 # Allow overriding experiment name suffix
@@ -60,6 +60,7 @@ actor_rollout_ref.actor.self_distillation.dont_reprompt_on_self_success=${DONTS_
 actor_rollout_ref.actor.self_distillation.alpha=$ALPHA \
 actor_rollout_ref.actor.self_distillation.include_environment_feedback=False \
 actor_rollout_ref.actor.optim.lr_warmup_steps=10 \
+actor_rollout_ref.rollout.tensor_model_parallel_size=1 \
 actor_rollout_ref.rollout.val_kwargs.n=16"
 
 echo "----------------------------------------------------------------"

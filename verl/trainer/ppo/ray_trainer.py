@@ -799,7 +799,7 @@ class RayPPOTrainer:
             "self_distillation/feedback_available_fraction": num_with_feedback_available / batch_size,
             "self_distillation/feedback_used_fraction": num_with_feedback_used / batch_size,
             "self_distillation/reprompt_sample_fraction": self_distillation_mask.float().mean().item(),
-            "self_distillation/use_ground_truth_solution": float(use_ground_truth_solution),
+                "self_distillation/use_ground_truth_solution": float(use_ground_truth_solution),
         }
         return DataProto.from_dict(tensors={
             "teacher_input_ids": teacher_input_ids,
@@ -1618,7 +1618,6 @@ class RayPPOTrainer:
             else False
         )
         next_step_profile = False
-
         for epoch in range(current_epoch, self.config.trainer.total_epochs):
             for batch_dict in self.train_dataloader:
                 if hasattr(self.actor_rollout_wg, "async_calls_finalize_fn_exec"):

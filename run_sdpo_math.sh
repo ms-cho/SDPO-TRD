@@ -13,11 +13,12 @@ conda activate SDPO
 
 CONFIG_NAME="sdpo"
 
-DATA_PATH="datasets/deepscaler_with_solution"
+DATA_PATH="datasets/deepscaler"
 
 # Hyperparameters
-TRAIN_BATCH_SIZE=32
+TRAIN_BATCH_SIZE=128
 ROLLOUT_BATCH_SIZE=8
+MINI_BATCH_SIZE=32
 LR=1e-5
 LAMBDA=0.0
 CLIP_ADV_HIGH=null
@@ -53,19 +54,22 @@ EXP_NAME="LOCAL-SDPO-train${TRAIN_BATCH_SIZE}-alpha${ALPHA}-rollout${ROLLOUT_BAT
 WANDB_RUN_NAME="SDPO_${MODEL_NAME}_${DATASET_NAME}_gtSol-${USE_GT_SOLUTION}"
 
 ARGS="data.train_batch_size=$TRAIN_BATCH_SIZE \
+trainer.default_local_dir=$PROJECT_ROOT/output_models \
 trainer.experiment_name=$WANDB_RUN_NAME \
 trainer.group_name=SDPO-local \
+trainer.save_freq=20 \
 actor_rollout_ref.rollout.n=$ROLLOUT_BATCH_SIZE \
 actor_rollout_ref.model.path=$MODEL_PATH \
 actor_rollout_ref.actor.optim.lr=$LR \
-actor_rollout_ref.actor.ppo_mini_batch_size=32 \
+actor_rollout_ref.actor.ppo_mini_batch_size=$MINI_BATCH_SIZE \
 actor_rollout_ref.actor.self_distillation.distillation_topk=100 \
 algorithm.rollout_correction.rollout_is=token \
 actor_rollout_ref.actor.self_distillation.dont_reprompt_on_self_success=${DONTS_REPROMPT_ON_SELF_SUCCESS} \
 actor_rollout_ref.actor.self_distillation.alpha=$ALPHA \
 actor_rollout_ref.actor.self_distillation.include_environment_feedback=False \
 actor_rollout_ref.actor.optim.lr_warmup_steps=10 \
-actor_rollout_ref.rollout.val_kwargs.n=16 \
+actor_rollout_ref.rollout.val_kwargs.n=1 \
+actor_rollout_ref.rollout.tensor_model_parallel_size=1 \
 actor_rollout_ref.actor.self_distillation.use_ground_truth_solution=${USE_GT_SOLUTION}"
 
 echo "----------------------------------------------------------------"

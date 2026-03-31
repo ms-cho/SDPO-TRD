@@ -20,16 +20,15 @@ python "$SCRIPT_DIR/load_dataset.py" \
     --dataset_name "agentica-org/DeepScaleR-Preview-Dataset" \
     --output_path "$OUTPUT_DIR/all.json"
 
-echo "Step 2: Uniformly sampling 10K and splitting into train(9K)/test(1K)..."
+echo "Step 2: Filtering samples with solutions and splitting into train/test(100)..."
 python "$SCRIPT_DIR/sample_uniform.py" \
     --json_path "$OUTPUT_DIR/all.json" \
     --output_dir "$OUTPUT_DIR" \
-    --num_samples 10000 \
-    --test_ratio 0.1 \
+    --test_size 100 \
     --seed 42
 
-echo "Step 3: Preprocessing to parquet..."
-python "$SCRIPT_DIR/preprocess.py" --data_source "$OUTPUT_DIR"
+echo "Step 3: Preprocessing to parquet (+ sub_test with 10 random test samples)..."
+python "$SCRIPT_DIR/preprocess.py" --data_source "$OUTPUT_DIR" --sub_test_size 10
 
 echo "Done! Dataset prepared at $OUTPUT_DIR/"
 echo "Files:"
