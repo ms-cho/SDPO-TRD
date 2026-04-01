@@ -14,19 +14,21 @@ conda activate SDPO
 CONFIG_NAME="sdpo"
 
 DATA_PATH="datasets/deepscaler"
+TRAIN_FILE="${DATA_PATH}/train.parquet"
+VAL_FILE="${DATA_PATH}/sub_test.parquet"
 
 # Hyperparameters
-TRAIN_BATCH_SIZE=128
+TRAIN_BATCH_SIZE=256
 ROLLOUT_BATCH_SIZE=8
 MINI_BATCH_SIZE=32
-LR=1e-5
+LR=1e-6
 LAMBDA=0.0
 CLIP_ADV_HIGH=null
 DONTS_REPROMPT_ON_SELF_SUCCESS=True
 ALPHA=0.5
 USE_GT_SOLUTION=${USE_GT_SOLUTION:-True}
 MODEL_PATH="Qwen/Qwen3-4B-Base"
-export N_GPUS_PER_NODE=4
+export N_GPUS_PER_NODE=2
 
 # Allow overriding experiment name suffix
 SUFFIX=${1:-"deepscaler_math"}
@@ -53,7 +55,9 @@ fi
 EXP_NAME="LOCAL-SDPO-train${TRAIN_BATCH_SIZE}-alpha${ALPHA}-rollout${ROLLOUT_BATCH_SIZE}-lr${LR}-lambda${LAMBDA}-clip_adv_high${CLIP_ADV_HIGH}-dross${DONTS_REPROMPT_ON_SELF_SUCCESS}${GT_TAG}-${MODEL_NAME}-${SUFFIX}"
 WANDB_RUN_NAME="SDPO_${MODEL_NAME}_${DATASET_NAME}_gtSol-${USE_GT_SOLUTION}"
 
-ARGS="data.train_batch_size=$TRAIN_BATCH_SIZE \
+ARGS="data.train_files=[\"$PROJECT_ROOT/$TRAIN_FILE\"] \
+data.val_files=[\"$PROJECT_ROOT/$VAL_FILE\"] \
+data.train_batch_size=$TRAIN_BATCH_SIZE \
 trainer.default_local_dir=$PROJECT_ROOT/output_models/$EXP_NAME \
 trainer.experiment_name=$WANDB_RUN_NAME \
 trainer.group_name=SDPO-local \
@@ -70,6 +74,7 @@ actor_rollout_ref.actor.self_distillation.include_environment_feedback=False \
 actor_rollout_ref.actor.optim.lr_warmup_steps=10 \
 actor_rollout_ref.rollout.val_kwargs.n=1 \
 actor_rollout_ref.rollout.tensor_model_parallel_size=1 \
+trainer.n_gpus_per_node=$N_GPUS_PER_NODE \
 actor_rollout_ref.actor.self_distillation.use_ground_truth_solution=${USE_GT_SOLUTION}"
 
 echo "----------------------------------------------------------------"
