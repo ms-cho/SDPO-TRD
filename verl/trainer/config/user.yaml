@@ -20,7 +20,7 @@ data:
 
 actor_rollout_ref:
   actor:
-    ppo_micro_batch_size_per_gpu: 8
+    ppo_micro_batch_size_per_gpu: 4
     ppo_max_token_len_per_gpu: ${max_model_len}
     clip_ratio_high: 0.28
     use_kl_loss: False
@@ -62,6 +62,7 @@ trainer:
   nnodes: 1
   save_freq: 20
   test_freq: 20
-  max_actor_ckpt_to_keep: 1
-  total_epochs: 20
+  max_actor_ckpt_to_keep: 5
+  total_epochs: 999  # set high; training terminates by total_training_steps instead
+  total_training_steps: 100  # stop after this many steps
   default_local_dir: ${vars.ckpt_dir}/${trainer.experiment_name}  # experiment_name needs to be a unique identifier

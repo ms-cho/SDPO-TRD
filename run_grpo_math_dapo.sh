@@ -48,7 +48,7 @@ WANDB_RUN_NAME="GRPO_${MODEL_NAME}_${DATASET_NAME}"
 ARGS="data.train_files=[\"$PROJECT_ROOT/$TRAIN_FILE\"] \
 data.val_files=[\"$PROJECT_ROOT/$VAL_FILE\"] \
 data.train_batch_size=$TRAIN_BATCH_SIZE \
-trainer.default_local_dir=$PROJECT_ROOT/output_models \
+trainer.default_local_dir=$PROJECT_ROOT/output_models/$EXP_NAME \
 trainer.experiment_name=$WANDB_RUN_NAME \
 trainer.group_name=GRPO-local \
 trainer.save_freq=20 \

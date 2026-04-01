@@ -54,7 +54,7 @@ EXP_NAME="LOCAL-SDPO-train${TRAIN_BATCH_SIZE}-alpha${ALPHA}-rollout${ROLLOUT_BAT
 WANDB_RUN_NAME="SDPO_${MODEL_NAME}_${DATASET_NAME}_gtSol-${USE_GT_SOLUTION}"
 
 ARGS="data.train_batch_size=$TRAIN_BATCH_SIZE \
-trainer.default_local_dir=$PROJECT_ROOT/output_models \
+trainer.default_local_dir=$PROJECT_ROOT/output_models/$EXP_NAME \
 trainer.experiment_name=$WANDB_RUN_NAME \
 trainer.group_name=SDPO-local \
 trainer.save_freq=20 \
