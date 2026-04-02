@@ -27,7 +27,7 @@ CLIP_ADV_HIGH=null
 DONTS_REPROMPT_ON_SELF_SUCCESS=True
 ALPHA=0.5
 USE_GT_SOLUTION=${USE_GT_SOLUTION:-True}
-MODEL_PATH="Qwen/Qwen3-4B-Base"
+MODEL_PATH="Qwen/Qwen3-4B"
 export N_GPUS_PER_NODE=2
 
 # Allow overriding experiment name suffix

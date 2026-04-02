@@ -75,7 +75,8 @@ actor_rollout_ref.actor.self_distillation.include_environment_feedback=False \
 actor_rollout_ref.actor.optim.lr_warmup_steps=10 \
 actor_rollout_ref.rollout.val_kwargs.n=1 \
 actor_rollout_ref.rollout.tensor_model_parallel_size=1 \
-actor_rollout_ref.actor.self_distillation.use_ground_truth_solution=${USE_GT_SOLUTION}"
+actor_rollout_ref.actor.self_distillation.use_ground_truth_solution=${USE_GT_SOLUTION} \
+trainer.n_gpus_per_node=$N_GPUS_PER_NODE"
 # trainer.total_training_steps=100
 
 echo "----------------------------------------------------------------"

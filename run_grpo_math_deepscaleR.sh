@@ -22,7 +22,7 @@ TRAIN_BATCH_SIZE=256
 ROLLOUT_BATCH_SIZE=8
 MINI_BATCH_SIZE=32
 LR=1e-6
-MODEL_PATH="Qwen/Qwen3-4B-Base"
+MODEL_PATH="Qwen/Qwen3-4B"
 export N_GPUS_PER_NODE=2
 
 # Allow overriding experiment name suffix
@@ -58,7 +58,8 @@ actor_rollout_ref.actor.optim.lr=$LR \
 actor_rollout_ref.actor.ppo_mini_batch_size=$MINI_BATCH_SIZE \
 actor_rollout_ref.actor.optim.lr_warmup_steps=10 \
 algorithm.rollout_correction.rollout_is=token \
-actor_rollout_ref.rollout.val_kwargs.n=1"
+actor_rollout_ref.rollout.val_kwargs.n=1 \
+trainer.n_gpus_per_node=$N_GPUS_PER_NODE"
 # trainer.total_training_steps=100"
 
 echo "----------------------------------------------------------------"

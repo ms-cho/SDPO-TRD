@@ -27,6 +27,7 @@ def write_rowgrouped_large(ds, path: str, rows_per_group: int = 32):
     This avoids 32-bit offset overflow in Arrow arrays by casting to
     LargeString/LargeList and writing smaller row groups.
     """
+    ds = ds.flatten_indices() if ds._indices is not None else ds
     tbl: pa.Table = ds.data.table
     tbl = tbl.cast(_large_schema(tbl.schema))  # avoid 32-bit offset overflow
     # DO NOT combine_chunks() here — we want smaller arrays per row group
