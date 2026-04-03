@@ -62,7 +62,7 @@ trainer:
   nnodes: 1
   save_freq: 20
   test_freq: 20
-  max_actor_ckpt_to_keep: 3
+  max_actor_ckpt_to_keep: 1
   total_epochs: 999  # set high; training terminates by total_training_steps instead
   total_training_steps: 100  # stop after this many steps
   default_local_dir: ${vars.ckpt_dir}/${trainer.experiment_name}  # experiment_name needs to be a unique identifier

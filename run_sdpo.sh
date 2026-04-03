@@ -6,6 +6,9 @@
 source $(conda info --base)/etc/profile.d/conda.sh
 conda activate SDPO
 
+# For 95 server
+export NCCL_P2P_DISABLE=1
+
 # =============================================================================
 # CONFIGURATION
 # =============================================================================
@@ -25,9 +28,9 @@ LAMBDA=0.0
 CLIP_ADV_HIGH=null
 DONTS_REPROMPT_ON_SELF_SUCCESS=True
 ALPHA=0.5
-# MODEL_PATH="Qwen/Qwen2.5-7B-Instruct"
-MODEL_PATH="Qwen/Qwen3-4B-Base"  # "Qwen/Qwen3-8B" "allenai/Olmo-3-7B-Instruct"
-export N_GPUS_PER_NODE=2
+USE_GT_SOLUTION=${USE_GT_SOLUTION:-True}
+MODEL_PATH="Qwen/Qwen3-8B"  # "Qwen/Qwen3-8B" "allenai/Olmo-3-7B-Instruct"
+export N_GPUS_PER_NODE=4
 
 # Allow overriding experiment name suffix
 SUFFIX=${1:-"chemistry_sdpo"}
@@ -75,9 +78,8 @@ actor_rollout_ref.actor.self_distillation.include_environment_feedback=False \
 actor_rollout_ref.actor.optim.lr_warmup_steps=10 \
 actor_rollout_ref.rollout.val_kwargs.n=1 \
 actor_rollout_ref.rollout.tensor_model_parallel_size=1 \
-actor_rollout_ref.actor.self_distillation.use_ground_truth_solution=${USE_GT_SOLUTION} \
-trainer.n_gpus_per_node=$N_GPUS_PER_NODE"
-# trainer.total_training_steps=100
+trainer.n_gpus_per_node=$N_GPUS_PER_NODE \
+actor_rollout_ref.actor.self_distillation.use_ground_truth_solution=${USE_GT_SOLUTION}"
 
 echo "----------------------------------------------------------------"
 echo "Starting Local SDPO Training"

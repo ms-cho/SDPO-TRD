@@ -3,6 +3,9 @@
 # Usage: ./run_sdpo_math.sh [experiment_name_suffix]
 # Runs SDPO training on the DeepScaleR math dataset
 
+# For 95 server
+export NCCL_P2P_DISABLE=1
+
 # Activate conda environment
 source $(conda info --base)/etc/profile.d/conda.sh
 conda activate SDPO
@@ -18,7 +21,7 @@ TRAIN_FILE="${DATA_PATH}/train.parquet"
 VAL_FILE="${DATA_PATH}/sub_test.parquet"
 
 # Hyperparameters
-TRAIN_BATCH_SIZE=256
+TRAIN_BATCH_SIZE=128
 ROLLOUT_BATCH_SIZE=8
 MINI_BATCH_SIZE=32
 LR=1e-6
@@ -28,7 +31,7 @@ DONTS_REPROMPT_ON_SELF_SUCCESS=True
 ALPHA=0.5
 USE_GT_SOLUTION=${USE_GT_SOLUTION:-True}
 MODEL_PATH="Qwen/Qwen3-4B"
-export N_GPUS_PER_NODE=2
+export N_GPUS_PER_NODE=4
 
 # Allow overriding experiment name suffix
 SUFFIX=${1:-"deepscaler_math"}
