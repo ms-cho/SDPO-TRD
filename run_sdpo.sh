@@ -7,7 +7,7 @@ source $(conda info --base)/etc/profile.d/conda.sh
 conda activate SDPO
 
 # For 95 server
-export NCCL_P2P_DISABLE=1
+# export NCCL_P2P_DISABLE=1
 
 # =============================================================================
 # CONFIGURATION
