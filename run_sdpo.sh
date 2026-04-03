@@ -30,7 +30,7 @@ DONTS_REPROMPT_ON_SELF_SUCCESS=True
 ALPHA=0.5
 USE_GT_SOLUTION=${USE_GT_SOLUTION:-True}
 MODEL_PATH="Qwen/Qwen3-8B"  # "Qwen/Qwen3-8B" "allenai/Olmo-3-7B-Instruct"
-export N_GPUS_PER_NODE=4
+export N_GPUS_PER_NODE=2
 
 # Allow overriding experiment name suffix
 SUFFIX=${1:-"chemistry_sdpo"}
